@@ -5,7 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm'
 import { join } from 'path'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
-import { UserModule } from './user/module'
+import { GameModule } from './modules/game/module'
+import { UserModule } from './modules/user/module'
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { UserModule } from './user/module'
       database: 'nest_db',
       autoLoadEntities: true,
       synchronize: true,
+      dropSchema: true,
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
@@ -28,6 +30,7 @@ import { UserModule } from './user/module'
       playground: true,
     }),
     UserModule,
+    GameModule,
   ],
   controllers: [AppController],
   providers: [AppService],

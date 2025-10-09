@@ -1,0 +1,48 @@
+type Query {
+  gameFindMany(input: GameFindManyInput!): [Game!]!
+  gameFindManyByUser(input: GameFindManyByUserInput!): [Game!]!
+}
+
+type Mutation {
+  gameCreateOne(input: GameCreateInput!): Boolean!
+  gameCreateManyFromUsers: Boolean!
+  gameCompleteOne(input: GameCompleteInput!): Boolean!
+}
+
+input GameFindManyInput {
+  index: Int
+}
+
+input GameFindManyByUserInput {
+  userId: Int!
+}
+
+input GameCreateInput {
+  index: Int!
+  user1Id: Int!
+  user2Id: Int!
+}
+
+input GameCompleteInput {
+  id: Int!
+  scoreSet1User1: Int!
+  scoreSet1User2: Int!
+  scoreSet2User1: Int!
+  scoreSet2User2: Int!
+  scoreSet3User1: Int
+  scoreSet3User2: Int
+}
+
+type Game {
+  id: Int!
+  index: Int!
+  user1: User!
+  user2: User!
+  scoreSet1User1: Int
+  scoreSet1User2: Int
+  scoreSet2User1: Int
+  scoreSet2User2: Int
+  scoreSet3User1: Int
+  scoreSet3User2: Int
+  winner: Int
+}

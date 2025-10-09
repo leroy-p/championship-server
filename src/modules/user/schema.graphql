@@ -1,0 +1,45 @@
+type Query {
+  userFindMany: [User!]!
+  userFindOne(input: UserFindOneInput!): User
+}
+
+type Mutation {
+  userCreateOne(input: UserCreateInput!): Boolean!
+  userCreateMany(input: [UserCreateInput!]!): Boolean!
+  userUpdateOne(input: UserUpdateInput!): Boolean!
+  userDeleteOne(input: UserDeleteInput!): Boolean!
+}
+
+type User {
+  id: Int!
+  firstName: String!
+  lastName: String!
+  rank: Int!
+  points: Int!
+  playedCount: Int!
+  winsCount: Int!
+  lossesCount: Int!
+  wonSetsCount: Int!
+  lostSetsCount: Int!
+  wonPointsCount: Int!
+  lostPointsCount: Int!
+}
+
+input UserFindOneInput {
+  id: Int!
+}
+
+input UserCreateInput {
+  firstName: String!
+  lastName: String!
+}
+
+input UserUpdateInput {
+  id: Int!
+  firstName: String
+  lastName: String
+}
+
+input UserDeleteInput {
+  id: Int!
+}

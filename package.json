@@ -1,8 +1,8 @@
 {
-  "name": "nest-starter",
+  "name": "championship-server",
   "private": true,
   "version": "1.0.0",
-  "description": "Nest TypeScript starter repository",
+  "description": "Championship server repository",
   "license": "MIT",
   "scripts": {
     "graphql:generate": "graphql-codegen --config codegen.yml",
@@ -52,7 +52,8 @@
     "ts-node": "10.9.2",
     "tsconfig-paths": "4.2.0",
     "typeorm": "0.3.26",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "uuid": "13.0.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
