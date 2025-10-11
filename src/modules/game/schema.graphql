@@ -1,26 +1,10 @@
 type Query {
-  gameFindMany(input: GameFindManyInput!): [Game!]!
-  gameFindManyByUser(input: GameFindManyByUserInput!): [Game!]!
+  gameFindMany: [Game!]!
 }
 
 type Mutation {
-  gameCreateOne(input: GameCreateInput!): Boolean!
   gameCreateManyFromUsers: Boolean!
   gameCompleteOne(input: GameCompleteInput!): Boolean!
-}
-
-input GameFindManyInput {
-  index: Int
-}
-
-input GameFindManyByUserInput {
-  userId: Int!
-}
-
-input GameCreateInput {
-  index: Int!
-  user1Id: Int!
-  user2Id: Int!
 }
 
 input GameCompleteInput {

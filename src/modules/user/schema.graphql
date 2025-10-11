@@ -1,6 +1,6 @@
 type Query {
-  userFindMany: [User!]!
-  userFindOne(input: UserFindOneInput!): User
+  userGetRanking: [UserWithGames!]!
+  userFindOne(input: UserFindOneInput!): UserWithGames
 }
 
 type Mutation {
@@ -23,6 +23,22 @@ type User {
   lostSetsCount: Int!
   wonPointsCount: Int!
   lostPointsCount: Int!
+}
+
+type UserWithGames {
+  id: Int!
+  firstName: String!
+  lastName: String!
+  rank: Int!
+  points: Int!
+  playedCount: Int!
+  winsCount: Int!
+  lossesCount: Int!
+  wonSetsCount: Int!
+  lostSetsCount: Int!
+  wonPointsCount: Int!
+  lostPointsCount: Int!
+  games: [Game!]!
 }
 
 input UserFindOneInput {

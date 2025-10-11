@@ -1,18 +1,25 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
-import type { User, UserCreateInput, UserDeleteInput, UserFindOneInput, UserUpdateInput } from '../../graphql/schema'
+import type {
+  User,
+  UserCreateInput,
+  UserDeleteInput,
+  UserFindOneInput,
+  UserUpdateInput,
+  UserWithGames,
+} from '../../graphql/schema'
 import { UserService } from './service'
 
 @Resolver('User')
 export class UserResolver {
   constructor(private readonly service: UserService) {}
 
-  @Query('userFindMany')
-  userFindMany(): Promise<User[]> {
-    return this.service.findMany()
+  @Query('userGetRanking')
+  userGetRanking(): Promise<UserWithGames[]> {
+    return this.service.getRanking()
   }
 
   @Query('userFindOne')
-  userFindOne(@Args('input') input: UserFindOneInput): Promise<User> {
+  userFindOne(@Args('input') input: UserFindOneInput): Promise<UserWithGames> {
     return this.service.findOne(input)
   }
 

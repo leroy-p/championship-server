@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { shuffleArray } from 'src/utils/array'
 import { Repository } from 'typeorm'
-import { GameCompleteInput, GameCreateInput, GameFindManyByUserInput, GameFindManyInput } from '../../graphql/schema'
+import { GameCompleteInput } from '../../graphql/schema'
 import { User } from '../user/entity'
 import { Game } from './entity'
 
@@ -16,7 +16,7 @@ export class GameService {
     private userRepo: Repository<User>,
   ) {}
 
-  async findMany(input: GameFindManyInput): Promise<Game[]> {
+  async findMany(): Promise<Game[]> {
     const query = this.repo
       .createQueryBuilder('game')
       .leftJoinAndSelect('game.user1', 'user1')
@@ -24,38 +24,7 @@ export class GameService {
       .orderBy('game.index', 'ASC')
       .addOrderBy('game.id', 'ASC')
 
-    if (input.index !== undefined) {
-      query.where('game.index = :index', { index: input.index })
-    }
-
     return await query.getMany()
-  }
-
-  async findManyByUser(input: GameFindManyByUserInput): Promise<Game[]> {
-    const { userId } = input
-
-    return await this.repo
-      .createQueryBuilder('game')
-      .leftJoinAndSelect('game.user1', 'user1')
-      .leftJoinAndSelect('game.user2', 'user2')
-      .where('user1.id = :userId OR user2.id = :userId', { userId })
-      .orderBy('game.index', 'ASC')
-      .addOrderBy('game.id', 'ASC')
-      .getMany()
-  }
-
-  async createOne(input: GameCreateInput): Promise<boolean> {
-    const { index, user1Id, user2Id } = input
-
-    const game = this.repo.create({
-      index,
-      user1: { id: user1Id } as User,
-      user2: { id: user2Id } as User,
-    })
-
-    await this.repo.save(game)
-
-    return true
   }
 
   async createManyFromUsers(): Promise<boolean> {
@@ -86,8 +55,8 @@ export class GameService {
         if (player1 && player2) {
           games.push({
             index: round + 1,
-            user1: { id: player1.id } as User,
-            user2: { id: player2.id } as User,
+            user1: { id: round % 2 === 0 ? player1.id : player2.id } as User,
+            user2: { id: round % 2 === 0 ? player2.id : player1.id } as User,
           })
         }
       }

@@ -1,53 +1,53 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
-import { UserCreateInput, UserDeleteInput, UserFindOneInput, UserUpdateInput } from '../../graphql/schema'
+import {
+  UserCreateInput,
+  UserDeleteInput,
+  UserFindOneInput,
+  UserUpdateInput,
+  UserWithGames,
+} from '../../graphql/schema'
+import { Game } from '../game/entity'
 import { User } from './entity'
-
-interface UserRanking extends User {
-  rank: number
-}
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
     private repo: Repository<User>,
+    @InjectRepository(Game)
+    private gameRepo: Repository<Game>,
   ) {}
 
-  async findMany(): Promise<UserRanking[]> {
+  async getRanking(): Promise<UserWithGames[]> {
     const users = await this.repo.find({
       order: {
-        points: 'DESC',
-        wonSetsCount: 'DESC',
-        wonPointsCount: 'DESC',
+        rank: 'ASC',
       },
     })
 
-    const ranking: UserRanking[] = []
-    let currentRank = 1
+    const games = await this.gameRepo.find({
+      relations: ['user1', 'user2'],
+    })
 
-    for (let i = 0; i < users.length; i++) {
-      const user = users[i]
-      if (
-        i > 0 &&
-        user.points === users[i - 1].points &&
-        user.wonSetsCount === users[i - 1].wonSetsCount &&
-        user.wonPointsCount === users[i - 1].wonPointsCount
-      ) {
-        // same rank as previous if all three criteria are equal
-        ranking.push({ ...user, rank: ranking[i - 1].rank })
-      } else {
-        ranking.push({ ...user, rank: currentRank })
-      }
-      currentRank += 1
-    }
-
-    return ranking
+    return users.map((user) => ({
+      ...user,
+      games: games.filter((g) => g.user1.id === user.id || g.user2.id === user.id).sort((a, b) => a.index - b.index),
+    }))
   }
 
-  findOne(input: UserFindOneInput): Promise<User> {
-    return this.repo.findOneBy({ id: input.id })
+  async findOne(input: UserFindOneInput): Promise<UserWithGames> {
+    const user = await this.repo.findOneByOrFail({ id: input.id })
+
+    const games = await this.gameRepo.find({
+      relations: ['user1', 'user2'],
+    })
+
+    return {
+      ...user,
+      games: games.filter((g) => g.user1.id === user.id || g.user2.id === user.id).sort((a, b) => a.index - b.index),
+    }
   }
 
   async createOne(input: UserCreateInput): Promise<boolean> {
