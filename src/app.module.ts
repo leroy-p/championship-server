@@ -26,7 +26,7 @@ console.log('process.env.PASSWORD', process.env.PASSWORD)
       // database: process.env.DATABASE,
       autoLoadEntities: true,
       synchronize: true,
-      ssl: process.env.NODE_ENV === 'development' ? { rejectUnauthorized: false } : false,
+      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
