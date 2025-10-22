@@ -165,49 +165,68 @@ export class GameService {
     // -------------------------
     // Recalculate ranks for all users (batch update)
     // -------------------------
-    const users = await this.userRepo.find({
-      order: {
-        points: 'DESC',
-        wonSetsCount: 'DESC',
-        wonPointsCount: 'DESC',
-      },
+    // récupère tous les users (tu peux limiter les fields si besoin)
+    const users = await this.userRepo.find()
+
+    // calcule les clés de tri et trie en JS
+    users.sort((a, b) => {
+      // 1) points desc
+      if (b.points !== a.points) return b.points - a.points
+
+      // 2) set diff desc
+      const aSetDiff = (a.wonSetsCount ?? 0) - (a.lostSetsCount ?? 0)
+      const bSetDiff = (b.wonSetsCount ?? 0) - (b.lostSetsCount ?? 0)
+      if (bSetDiff !== aSetDiff) return bSetDiff - aSetDiff
+
+      // 3) points diff desc
+      const aPointDiff = (a.wonPointsCount ?? 0) - (a.lostPointsCount ?? 0)
+      const bPointDiff = (b.wonPointsCount ?? 0) - (b.lostPointsCount ?? 0)
+      return bPointDiff - aPointDiff
     })
 
-    let currentRank = 1
-    let skip = 0
-    let lastUser: User | null = null
-    const userRanks: Record<number, number> = {}
+    // attribution des ranks (competition ranking)
+    let prevMetrics: [number, number, number] | null = null
+    let userRanks: Record<number, number> = {}
+    for (let i = 0; i < users.length; i++) {
+      const u = users[i]
+      const metrics: [number, number, number] = [
+        u.points ?? 0,
+        (u.wonSetsCount ?? 0) - (u.lostSetsCount ?? 0),
+        (u.wonPointsCount ?? 0) - (u.lostPointsCount ?? 0),
+      ]
 
-    for (const [index, user] of users.entries()) {
       if (
-        lastUser &&
-        user.points === lastUser.points &&
-        user.wonSetsCount === lastUser.wonSetsCount &&
-        user.wonPointsCount === lastUser.wonPointsCount
+        prevMetrics &&
+        metrics[0] === prevMetrics[0] &&
+        metrics[1] === prevMetrics[1] &&
+        metrics[2] === prevMetrics[2]
       ) {
-        skip++
+        // tie -> same rank as previous (do nothing to rank value)
+        // previous rank is userRanks[users[i-1].id]
+        userRanks[u.id] = userRanks[users[i - 1].id]
       } else {
-        currentRank = index + 1
-        currentRank += skip
-        skip = 0
+        // new rank = current position (1-based)
+        userRanks[u.id] = i + 1
       }
 
-      userRanks[user.id] = currentRank
-      lastUser = user
+      prevMetrics = metrics
     }
 
-    // Single batch SQL update for ranks
+    // if no users, nothing to do
+    if (Object.keys(userRanks).length === 0) return
+
+    // build CASE expression and batch update
+    const cases = Object.entries(userRanks)
+      .map(([id, rank]) => `WHEN id = ${id} THEN ${rank}`)
+      .join(' ')
+
     await this.userRepo
       .createQueryBuilder()
       .update(User)
       .set({
-        rank: () => {
-          const cases = Object.entries(userRanks)
-            .map(([id, rank]) => `WHEN id = ${id} THEN ${rank}`)
-            .join(' ')
-          return `(CASE ${cases} END)`
-        },
+        rank: () => `(CASE ${cases} ELSE "rank" END)`,
       })
+      .where('id IN (:...ids)', { ids: Object.keys(userRanks).map(Number) })
       .execute()
 
     return true

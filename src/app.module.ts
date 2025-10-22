@@ -9,8 +9,6 @@ import { AppService } from './app.service'
 import { GameModule } from './modules/game/module'
 import { UserModule } from './modules/user/module'
 
-console.log('process.env.PASSWORD', process.env.PASSWORD)
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -19,11 +17,6 @@ console.log('process.env.PASSWORD', process.env.PASSWORD)
     TypeOrmModule.forRoot({
       type: 'postgres',
       url: process.env.DATABASE_URL,
-      // host: process.env.HOST,
-      // port: 5432,
-      // username: process.env.USERNAME,
-      // password: process.env.PASSWORD,
-      // database: process.env.DATABASE,
       autoLoadEntities: true,
       synchronize: true,
       ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
